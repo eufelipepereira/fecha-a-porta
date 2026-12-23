@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Instala o projeto
+        run: pip install -e .
+      - name: Roda os testes
+        run: python -m unittest discover -s tests -v
+      - name: Roda a demo (offline) e gera relatórios
+        run: fecha-a-porta demo --html /tmp/relatorio-demo.html --json /tmp/relatorio-demo.json
