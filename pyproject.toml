@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fecha-a-porta"
+version = "0.1.0"
+description = "Teu site tá com a porta aberta? Auditor de segurança defensivo do próprio domínio, em PT-BR e sem jargão. Sem dependências."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Felipe Pereira" }]
+dependencies = []
+keywords = ["seguranca", "auditoria", "small-business", "pt-br", "defensive-security"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Portuguese (Brazilian)",
+]
+
+[project.scripts]
+fecha-a-porta = "fecha_a_porta.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
