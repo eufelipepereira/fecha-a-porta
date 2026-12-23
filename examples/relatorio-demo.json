@@ -1,0 +1,107 @@
+{
+  "ferramenta": "Fecha a Porta",
+  "versao": "0.1.0",
+  "dominio": "loja-da-ana.example.com.br",
+  "demo": true,
+  "gerado_em": "2026-12-23T18:54:38+00:00",
+  "nota": 24,
+  "veredito": "Porta escancarada. Corrija os itens críticos hoje.",
+  "contagem_por_severidade": {
+    "critica": 1,
+    "alta": 1,
+    "media": 4,
+    "baixa": 1,
+    "info": 0
+  },
+  "checagens_realizadas": [
+    "HTTPS responde",
+    "HTTP redireciona para HTTPS",
+    "Certificado TLS (validade e protocolo)",
+    "Headers de segurança",
+    "Arquivos sensíveis expostos (com assinatura de conteúdo)",
+    "Listagem de diretório",
+    "Painéis comuns acessíveis (sem tentativa de login)",
+    "Cookies da página inicial",
+    "Vazamento de versão (Server/X-Powered-By)",
+    "E-mail: SPF e DMARC (DNS TXT)"
+  ],
+  "achados": [
+    {
+      "id": "arquivo-exposto:/.env",
+      "titulo": "Arquivo de senhas do site (.env) acessível",
+      "severidade": "critica",
+      "o_que_e": "O arquivo .env guarda as senhas e chaves que o site usa por dentro: banco de dados, e-mail, pagamentos.",
+      "por_que_importa": "Quem baixa esse arquivo entra no banco de dados da loja e pode ver pedidos, clientes e senhas. É a chave da loja pendurada na porta.",
+      "como_fechar": "1) Tire o arquivo da pasta pública do site (ele deve ficar fora da pasta que a web enxerga). 2) Troque TODAS as senhas e chaves que estavam nele — considere que já foram vistas. 3) Peça ao provedor ou desenvolvedor para bloquear o acesso a arquivos começando com ponto.",
+      "evidencia": "GET /.env respondeu 200 com conteúdo compatível com o arquivo.",
+      "rotulo_severidade": "Crítica",
+      "penalidade": 25
+    },
+    {
+      "id": "email:sem-spf",
+      "titulo": "E-mail sem SPF: qualquer um pode se passar pela loja",
+      "severidade": "alta",
+      "o_que_e": "O SPF é a lista oficial de servidores autorizados a enviar e-mail com o teu domínio. O domínio não tem essa lista.",
+      "por_que_importa": "Golpista envia e-mail 'da tua loja' pedindo Pix ou senha, e o cliente acredita porque o endereço parece certo.",
+      "como_fechar": "Publique um registro TXT de SPF no DNS com os serviços que enviam e-mail por ti (ex.: 'v=spf1 include:_spf.google.com -all' para Google Workspace). Use o assistente do teu provedor de e-mail.",
+      "evidencia": "",
+      "rotulo_severidade": "Alta",
+      "penalidade": 15
+    },
+    {
+      "id": "cookie:sem-httponly",
+      "titulo": "Cookie sem a trava HttpOnly",
+      "severidade": "media",
+      "o_que_e": "A trava HttpOnly impede que scripts da página leiam o crachá (cookie) do cliente.",
+      "por_que_importa": "Se um script malicioso entrar numa página, ele rouba o crachá e entra na conta do cliente ou do administrador.",
+      "como_fechar": "Configure os cookies de sessão/login com a flag HttpOnly.",
+      "evidencia": "Cookies sem HttpOnly: sessao",
+      "rotulo_severidade": "Média",
+      "penalidade": 8
+    },
+    {
+      "id": "header:content-security-policy",
+      "titulo": "Falta a política de conteúdo (CSP)",
+      "severidade": "media",
+      "o_que_e": "O header Content-Security-Policy diz ao navegador de onde o site pode carregar scripts e outros conteúdos.",
+      "por_que_importa": "Sem ele, se algum script malicioso entrar numa página, o navegador executa sem questionar — risco para quem compra e para quem administra.",
+      "como_fechar": "Comece com uma CSP em modo de observação ('Content-Security-Policy-Report-Only') e depois ative a versão definitiva, liberando só as origens que o site realmente usa.",
+      "evidencia": "Header 'content-security-policy' ausente na página inicial.",
+      "rotulo_severidade": "Média",
+      "penalidade": 8
+    },
+    {
+      "id": "header:strict-transport-security",
+      "titulo": "Falta o trinco do HTTPS (HSTS)",
+      "severidade": "media",
+      "o_que_e": "O header HSTS manda o navegador usar sempre a versão com cadeado do site.",
+      "por_que_importa": "Sem ele, um atacante na mesma rede do cliente pode tentar empurrar a visita para a versão sem cadeado.",
+      "como_fechar": "Adicione o header 'Strict-Transport-Security: max-age=31536000; includeSubDomains' no servidor ou na aplicação.",
+      "evidencia": "Header 'strict-transport-security' ausente na página inicial.",
+      "rotulo_severidade": "Média",
+      "penalidade": 8
+    },
+    {
+      "id": "painel:/wp-admin",
+      "titulo": "Painel do WordPress (/wp-admin) acessível",
+      "severidade": "media",
+      "o_que_e": "A tela de login do painel responde para qualquer pessoa na internet. Existir não é falha — o risco é a proteção dela.",
+      "por_que_importa": "É a porta que robôs testam dia e noite com senhas vazadas e senhas óbvias. Se uma senha fraca cair, a loja inteira cai junto.",
+      "como_fechar": "1) Senha longa e única para cada pessoa. 2) Ative a verificação em duas etapas (2FA). 3) Limite tentativas de login (plugin ou regra do servidor). 4) Se possível, restrinja o painel aos IPs da loja ou coloque atrás de VPN.",
+      "evidencia": "GET /wp-admin respondeu com página de acesso (sem tentativa de login).",
+      "rotulo_severidade": "Média",
+      "penalidade": 8
+    },
+    {
+      "id": "versao:server",
+      "titulo": "Servidor anuncia a própria versão (server)",
+      "severidade": "baixa",
+      "o_que_e": "O header server entrega a versão exata do software: 'Apache/2.4.57 (Ubuntu)'.",
+      "por_que_importa": "Sabendo a versão, o invasor procura direto as falhas conhecidas daquela versão, sem precisar testar.",
+      "como_fechar": "Configure o servidor para não anunciar versão (Apache: 'ServerTokens Prod'; Nginx: 'server_tokens off'; PHP: 'expose_php = Off').",
+      "evidencia": "server: Apache/2.4.57 (Ubuntu)",
+      "rotulo_severidade": "Baixa",
+      "penalidade": 4
+    }
+  ]
+}

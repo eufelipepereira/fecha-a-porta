@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fecha a Porta · loja-da-ana.example.com.br</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         margin: 0; background: #f6f7f9; color: #1f2430; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  .dominio { color: #555; margin: 0; }
+  .demo { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px;
+           padding: 10px 14px; }
+  .nota { font-size: 4rem; font-weight: 800; color: #b91c1c;
+           line-height: 1; margin: 16px 0 4px; }
+  .veredito { font-size: 1.1rem; margin: 0 0 6px; }
+  .resumo { color: #555; margin: 0; }
+  .achado { background: #fff; border: 1px solid #e3e6eb; border-left: 6px solid #999;
+             border-radius: 10px; padding: 16px 20px; margin: 14px 0; }
+  .achado.ok { border-left-color: #15803d; }
+  .achado h3 { margin: 0 0 10px; font-size: 1.05rem; }
+  .selo { color: #fff; border-radius: 999px; padding: 2px 10px;
+           font-size: .75rem; vertical-align: middle; margin-right: 6px; }
+  .evidencia { color: #555; font-size: .9rem; word-break: break-word; }
+  footer { color: #666; font-size: .9rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🚪 Fecha a Porta</h1>
+    <p class="dominio">loja-da-ana.example.com.br</p>
+    <p class="demo">⚠️ Relatório de demonstração — loja e achados fictícios, gerados offline. Nenhum site foi acessado.</p>
+    <p class="nota">24<small>/100</small></p>
+    <p class="veredito">Porta escancarada. Corrija os itens críticos hoje.</p>
+    <p class="resumo">Crítica: 1 · Alta: 1 · Média: 4 · Baixa: 1</p>
+  </header>
+  
+      <article class="achado" style="border-left-color:#b91c1c">
+        <h3><span class="selo" style="background:#b91c1c">Crítica</span>
+        Arquivo de senhas do site (.env) acessível</h3>
+        <p><strong>O que é:</strong> O arquivo .env guarda as senhas e chaves que o site usa por dentro: banco de dados, e-mail, pagamentos.</p>
+        <p><strong>Por que importa:</strong> Quem baixa esse arquivo entra no banco de dados da loja e pode ver pedidos, clientes e senhas. É a chave da loja pendurada na porta.</p>
+        <p><strong>Como fechar essa porta:</strong> 1) Tire o arquivo da pasta pública do site (ele deve ficar fora da pasta que a web enxerga). 2) Troque TODAS as senhas e chaves que estavam nele — considere que já foram vistas. 3) Peça ao provedor ou desenvolvedor para bloquear o acesso a arquivos começando com ponto.</p>
+        <p class="evidencia"><strong>Evidência:</strong> GET /.env respondeu 200 com conteúdo compatível com o arquivo.</p>
+      </article>
+      <article class="achado" style="border-left-color:#ea580c">
+        <h3><span class="selo" style="background:#ea580c">Alta</span>
+        E-mail sem SPF: qualquer um pode se passar pela loja</h3>
+        <p><strong>O que é:</strong> O SPF é a lista oficial de servidores autorizados a enviar e-mail com o teu domínio. O domínio não tem essa lista.</p>
+        <p><strong>Por que importa:</strong> Golpista envia e-mail &#x27;da tua loja&#x27; pedindo Pix ou senha, e o cliente acredita porque o endereço parece certo.</p>
+        <p><strong>Como fechar essa porta:</strong> Publique um registro TXT de SPF no DNS com os serviços que enviam e-mail por ti (ex.: &#x27;v=spf1 include:_spf.google.com -all&#x27; para Google Workspace). Use o assistente do teu provedor de e-mail.</p>
+        
+      </article>
+      <article class="achado" style="border-left-color:#ca8a04">
+        <h3><span class="selo" style="background:#ca8a04">Média</span>
+        Cookie sem a trava HttpOnly</h3>
+        <p><strong>O que é:</strong> A trava HttpOnly impede que scripts da página leiam o crachá (cookie) do cliente.</p>
+        <p><strong>Por que importa:</strong> Se um script malicioso entrar numa página, ele rouba o crachá e entra na conta do cliente ou do administrador.</p>
+        <p><strong>Como fechar essa porta:</strong> Configure os cookies de sessão/login com a flag HttpOnly.</p>
+        <p class="evidencia"><strong>Evidência:</strong> Cookies sem HttpOnly: sessao</p>
+      </article>
+      <article class="achado" style="border-left-color:#ca8a04">
+        <h3><span class="selo" style="background:#ca8a04">Média</span>
+        Falta a política de conteúdo (CSP)</h3>
+        <p><strong>O que é:</strong> O header Content-Security-Policy diz ao navegador de onde o site pode carregar scripts e outros conteúdos.</p>
+        <p><strong>Por que importa:</strong> Sem ele, se algum script malicioso entrar numa página, o navegador executa sem questionar — risco para quem compra e para quem administra.</p>
+        <p><strong>Como fechar essa porta:</strong> Comece com uma CSP em modo de observação (&#x27;Content-Security-Policy-Report-Only&#x27;) e depois ative a versão definitiva, liberando só as origens que o site realmente usa.</p>
+        <p class="evidencia"><strong>Evidência:</strong> Header &#x27;content-security-policy&#x27; ausente na página inicial.</p>
+      </article>
+      <article class="achado" style="border-left-color:#ca8a04">
+        <h3><span class="selo" style="background:#ca8a04">Média</span>
+        Falta o trinco do HTTPS (HSTS)</h3>
+        <p><strong>O que é:</strong> O header HSTS manda o navegador usar sempre a versão com cadeado do site.</p>
+        <p><strong>Por que importa:</strong> Sem ele, um atacante na mesma rede do cliente pode tentar empurrar a visita para a versão sem cadeado.</p>
+        <p><strong>Como fechar essa porta:</strong> Adicione o header &#x27;Strict-Transport-Security: max-age=31536000; includeSubDomains&#x27; no servidor ou na aplicação.</p>
+        <p class="evidencia"><strong>Evidência:</strong> Header &#x27;strict-transport-security&#x27; ausente na página inicial.</p>
+      </article>
+      <article class="achado" style="border-left-color:#ca8a04">
+        <h3><span class="selo" style="background:#ca8a04">Média</span>
+        Painel do WordPress (/wp-admin) acessível</h3>
+        <p><strong>O que é:</strong> A tela de login do painel responde para qualquer pessoa na internet. Existir não é falha — o risco é a proteção dela.</p>
+        <p><strong>Por que importa:</strong> É a porta que robôs testam dia e noite com senhas vazadas e senhas óbvias. Se uma senha fraca cair, a loja inteira cai junto.</p>
+        <p><strong>Como fechar essa porta:</strong> 1) Senha longa e única para cada pessoa. 2) Ative a verificação em duas etapas (2FA). 3) Limite tentativas de login (plugin ou regra do servidor). 4) Se possível, restrinja o painel aos IPs da loja ou coloque atrás de VPN.</p>
+        <p class="evidencia"><strong>Evidência:</strong> GET /wp-admin respondeu com página de acesso (sem tentativa de login).</p>
+      </article>
+      <article class="achado" style="border-left-color:#2563eb">
+        <h3><span class="selo" style="background:#2563eb">Baixa</span>
+        Servidor anuncia a própria versão (server)</h3>
+        <p><strong>O que é:</strong> O header server entrega a versão exata do software: &#x27;Apache/2.4.57 (Ubuntu)&#x27;.</p>
+        <p><strong>Por que importa:</strong> Sabendo a versão, o invasor procura direto as falhas conhecidas daquela versão, sem precisar testar.</p>
+        <p><strong>Como fechar essa porta:</strong> Configure o servidor para não anunciar versão (Apache: &#x27;ServerTokens Prod&#x27;; Nginx: &#x27;server_tokens off&#x27;; PHP: &#x27;expose_php = Off&#x27;).</p>
+        <p class="evidencia"><strong>Evidência:</strong> server: Apache/2.4.57 (Ubuntu)</p>
+      </article>
+  <footer>
+    <h2>Checagens realizadas</h2>
+    <ul><li>HTTPS responde</li><li>HTTP redireciona para HTTPS</li><li>Certificado TLS (validade e protocolo)</li><li>Headers de segurança</li><li>Arquivos sensíveis expostos (com assinatura de conteúdo)</li><li>Listagem de diretório</li><li>Painéis comuns acessíveis (sem tentativa de login)</li><li>Cookies da página inicial</li><li>Vazamento de versão (Server/X-Powered-By)</li><li>E-mail: SPF e DMARC (DNS TXT)</li></ul>
+    <p>Auditoria defensiva e educada: só requisições de leitura (GET), sem
+    tentativa de login, sem exploração. Não substitui um teste de invasão
+    (pentest) profissional. Gerado em 2026-12-23T18:54:38+00:00 pelo
+    <a href="https://github.com/eufelipepereira/fecha-a-porta">Fecha a Porta</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
